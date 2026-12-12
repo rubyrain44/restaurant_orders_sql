@@ -1,5 +1,5 @@
 # RESTAURANT ORDER ANALYSIS
-Goal: Analyze order data to identify the most and least popular menu items and types of cuisine
+Goal: Analyze order data to identify the most and least popular menu items and types of cuisine  
 Source: I downloaded my database from Maven Analytics within their guided projects section. I followed along with the prompts to simulate a real world project and what type of questions it would be asking me.
 
 -------------------------------------
