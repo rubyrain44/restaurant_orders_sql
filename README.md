@@ -67,7 +67,7 @@ SELECT COUNT(*)
 FROM order_details
 WHERE item_id IS NULL; 
 ```
---137, Opened the sql file again and verified that the data rows being inserted already had NULL values and it was not an error when importing. Unable to identify those values. Kept the rows, but making a note that data results may not be accurate because of th missing data.
+--137, Opened the sql file again and verified that the data rows being inserted already had NULL values and it was not an error when importing. Unable to identify those values. Kept the rows, but making a note that data results may not be accurate because of the missing data.
 
 ## STEP TWO: SQL QUERIES/ANALYZING THE DATA:
 
@@ -226,7 +226,7 @@ FROM order_details;
 - How many orders were made within this date range? How many items were ordered within this date range?
 ```sql
 SELECT 
-	DISTINCT COUNT(order_id) as count,
+	COUNT(DISTINCT order_id) as count,
 	MIN(order_date) AS min_date,
     MAX(order_date) AS max_date
 FROM order_details;
@@ -340,7 +340,7 @@ WHERE o.order_id IN (
 SELECT order_id FROM highest_orders)
 ```
 
-## FINAL QUESTION
+### FINAL QUESTION
 - How much was the most expensive order?
 ```sql
 SELECT order_id, SUM(price) AS total_spent
@@ -352,3 +352,55 @@ ORDER BY total_spent DESC
 LIMIT 1;
 ```
 --192.15
+
+### MY FURTHER FINDINGS
+```sql
+SELECT category, COUNT(DISTINCT order_id) AS order_count, COUNT(*) AS items_ordered
+FROM menu_items m
+INNER JOIN order_details o
+ON m.menu_item_id = o.item_id
+GROUP BY category
+ORDER BY order_count DESC;
+```
+--This query lets us see the top categories by total orders and amount of items ordered. The ranking remains the same regardless of ordering by order count or items ordered:  
+Asian	2635	3470  
+Italian	2292	2948  
+Mexican	2266	2945  
+American	2152	2734  
+
+```sql
+SELECT category, COUNT(DISTINCT order_id) AS order_count, COUNT(*) AS items_ordered, SUM(m.price) AS money_generated
+FROM menu_items m
+INNER JOIN order_details o
+ON m.menu_item_id = o.item_id
+GROUP BY category
+ORDER BY money_generated DESC;
+```
+--I chose to add the total amount spent in each category to see which category generates the most money. Unsuprisngly Italian is first place. It had the most expensive items on the menu. Asian still comes in strong at number two based on the sheer volume of items it sells despite being the more affordable category, holding the cheapest item on the menu.   
+Italian	49462.70  
+Asian	46720.65  
+Mexican	34796.80  
+American	28237.75  
+
+```sql
+SELECT item_name, category, COUNT(*) AS times_ordered
+FROM menu_items m
+INNER JOIN order_details o
+ON m.menu_item_id = o.item_id
+GROUP BY item_name, category
+ORDER BY times_ordered DESC
+LIMIT 10;
+```
+--Top 10 items sold: American had 4 items, Asian had 3, Mexican had 2, and Italian had 1. Surprising to see the last place category in counts and money generated showed up in the top 10 items.
+```sql
+SELECT EXTRACT(month from o.order_date) AS month, COUNT(DISTINCT o.order_id) AS order_count, SUM(m.price) AS total_spent
+FROM order_details o
+INNER JOIN menu_items m
+ON m.menu_item_id = o.item_id
+GROUP BY EXTRACT(month from o.order_date)
+ORDER BY total_spent DESC;
+```
+--This showed that March & January had the most orders and most money spent, showing February was a slower month in sales coming in last for both order count and total spent.  
+3	1833	54610.60  
+1	1835	53816.95  
+2	1675	50790.35  
