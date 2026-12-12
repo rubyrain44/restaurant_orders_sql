@@ -1,63 +1,74 @@
-## Restaurant Order Analysis
-Analyze order data to identify the most and least popular menu items and types of cuisine
+# RESTAURANT ORDER ANALYSIS
+===========================
+Goal: Analyze order data to identify the most and least popular menu items and types of cuisine
+Source: I downloaded my database from Maven Analytics within their guided projects section. I followed along with the prompts to simulate a real world project and what type of questions it would be asking me.
 
-===================================================================================================================
-## DATA CLEANING/VERIFYING:
+-------------------------------------
+## STEP ONE: DATA CLEANING/VERIFYING:
+=====================================
 
-Menu Items:
------------
-``sql``
+### Menu Items:
+-------------------------------------
+```sql
 DESCRIBE menu_items;
 field           type            null key
 menu_item_id	smallint	    NO	 PRI		
 item_name	    varchar(45)	    YES			
 category	    varchar(45)	    YES			
 price	        decimal(5,2)	YES	
-<!-- data looks correct	 -->
+```
+-- data looks correct
 
-``sql``
+```sql
 SELECT COUNT(*) 
 FROM menu_items; 
-<!-- 32 -->
+```
+-- 32
 
-``sql``
-SELECT DISTINCT COUNT(*) 
+```sql
+SELECT COUNT(DISTINCT menu_item_id)
 FROM menu_items; 
-<!-- 32, no duplicate rows -->
+```
+-- 32, no duplicate rows
 
-``sql``
+```sql
 SELECT
     MIN(price) AS minimum,
     MAX(price) AS maximum
 FROM menu_items; 
-<!-- 5.00 & 19.95. Doesn't suggest any outliers -->
+```
+-- 5.00 & 19.95. Doesn't suggest any outliers
 
-Order Details:
------------
-``sql``
+### Order Details:
+-------------------------------------
+```sql
 DESCRIBE order_details;
 field               type        null key
 order_details_id	smallint	NO	 PRI		
 order_id	        smallint	NO			
 order_date	        date	    YES			
 order_time	        time	    YES			
-item_id	small       int	        YES		
+item_id	small       int	        YES	
+```	
 <!-- data looks correct	 -->	
 
-``sql``
+```sql
 SELECT COUNT(*)
 FROM order_details; 
+```
 <!-- 12234 -->
 
-``sql``
-SELECT DISTINCT COUNT(*)
-FROM order_details; 
+```sql
+SELECT COUNT(DISTINCT order_id)
+FROM order_details;
+```
 <!-- 12234, no duplicate rows -->
 
-``sql``
+```sql
 SELECT COUNT(*)
 FROM order_details
 WHERE item_id IS NULL; 
+```
 <!-- 137, Opened the sql file again and verified that the data rows being inserted already had NULL values and it was not an error when importing. Unable to identify those values. Kept the rows, but making a note that data results may not be accurate because of th missing data. -->
 
 ==============================================================================================================================
